@@ -1,0 +1,10 @@
+name: ${project.name}
+main: net.enelson.soplocales.SopLocales
+version: ${project.version}
+authors: [E_NeLsOn]
+api-version: "1.16"
+depend: [SopLib]
+softdepend: [PlaceholderAPI]
+commands:
+  soplocales:
+    aliases: [alocales]

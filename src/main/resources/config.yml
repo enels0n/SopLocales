@@ -1,0 +1,28 @@
+mysql:
+  host: "127.0.0.1"
+  port: 3306
+  db: "minecraft"
+  prefix: "soplocales"
+  user: ""
+  pass: ""
+  maximum-pool-size: 10
+  connection-timeout: 10000
+  idle-timeout: 600000
+  max-lifetime: 1800000
+
+choose-language-on-join: true
+default-language: "en_en"
+check-updates-interval-seconds: 60
+
+messages:
+  usage:
+    - "&e/soplocales changelocale <language>"
+    - "&e/soplocales reload"
+  player-only: "&cThis command can only be used by a player."
+  no-permission: "&cYou do not have permission to use this command."
+  offline: "&cLanguage changes are temporarily unavailable."
+  unknown-language: "&cUnknown language: &e{language}&c."
+  changed: "&aLanguage updated to &e{language}&a."
+  reloaded: "&aSopLocales reloaded."
+  reload-failed: "&cReload failed: &e{error}"
+  unknown-subcommand: "&cUnknown subcommand."
