@@ -1,11 +1,14 @@
-mysql:
-  host: "127.0.0.1"
+database:
+  enabled: true
+  table-prefix: 'soplocales_'
+  host: '127.0.0.1'
   port: 3306
-  db: "minecraft"
-  prefix: "soplocales"
-  user: ""
-  pass: ""
+  database: 'minecraft'
+  username: ''
+  password: ''
+  pool-name: 'SopLocales'
   maximum-pool-size: 10
+  minimum-idle: 2
   connection-timeout: 10000
   idle-timeout: 600000
   max-lifetime: 1800000
@@ -13,6 +16,7 @@ mysql:
 choose-language-on-join: true
 default-language: "en_en"
 check-updates-interval-seconds: 60
+fallback-message: "!!! MISSING MESSAGE !!!"
 
 messages:
   usage:

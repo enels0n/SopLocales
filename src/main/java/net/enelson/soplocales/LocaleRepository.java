@@ -12,12 +12,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class LocaleRepository {
-    private static final String FALLBACK_MESSAGE = "!!! MISSING MESSAGE !!!";
-
+    private final SopLocales plugin;
     private final SopDatabase database;
     private final String prefix;
 
-    public LocaleRepository(SopDatabase database, String prefix) {
+    public LocaleRepository(SopLocales plugin, SopDatabase database, String prefix) {
+        this.plugin = plugin;
         this.database = database;
         this.prefix = prefix;
     }
@@ -134,6 +134,7 @@ public final class LocaleRepository {
     }
 
     public void insertIfMissing(String language, String category, String key) throws SQLException {
+        String fallbackMessage = plugin.getFallbackMessage();
         database.withConnection(connection -> {
             PreparedStatement statement = null;
             try {
@@ -145,7 +146,7 @@ public final class LocaleRepository {
                 statement.setString(1, language);
                 statement.setString(2, category);
                 statement.setString(3, key);
-                statement.setString(4, FALLBACK_MESSAGE);
+                statement.setString(4, fallbackMessage);
                 statement.setString(5, language);
                 statement.setString(6, category);
                 statement.setString(7, key);

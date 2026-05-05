@@ -104,27 +104,51 @@ public final class SopLocales extends JavaPlugin {
         }
 
         DatabaseConfig config = DatabaseConfig.mysql(
-                getConfig().getString("mysql.host", "127.0.0.1"),
-                getConfig().getInt("mysql.port", 3306),
-                getConfig().getString("mysql.db", "minecraft")
+                getDatabaseString("host", "127.0.0.1"),
+                getDatabaseInt("port", 3306),
+                getDatabaseString("database", getConfig().getString("mysql.db", "minecraft"))
         )
                 .credentials(
-                        getConfig().getString("mysql.user", "root"),
-                        getConfig().getString("mysql.pass", "")
+                        getDatabaseString("username", getConfig().getString("mysql.user", "root")),
+                        getDatabaseString("password", getConfig().getString("mysql.pass", ""))
                 )
-                .poolName("SopLocales")
-                .maximumPoolSize(getConfig().getInt("mysql.maximum-pool-size", 10))
-                .connectionTimeout(getConfig().getLong("mysql.connection-timeout", 10000L))
-                .idleTimeout(getConfig().getLong("mysql.idle-timeout", 600000L))
-                .maxLifetime(getConfig().getLong("mysql.max-lifetime", 1800000L))
+                .poolName(getDatabaseString("pool-name", "SopLocales"))
+                .maximumPoolSize(getDatabaseInt("maximum-pool-size", 10))
+                .minimumIdle(getDatabaseInt("minimum-idle", 2))
+                .connectionTimeout(getDatabaseLong("connection-timeout", 10000L))
+                .idleTimeout(getDatabaseLong("idle-timeout", 600000L))
+                .maxLifetime(getDatabaseLong("max-lifetime", 1800000L))
                 .build();
 
         this.database = sopLib.getDatabaseService().createDatabase(config);
-        this.repository = new LocaleRepository(database, getConfig().getString("mysql.prefix", "soplocales"));
+        this.repository = new LocaleRepository(this, database, normalizeTablePrefix(getDatabaseString("table-prefix", getConfig().getString("mysql.prefix", "soplocales"))));
         this.repository.initialize();
         this.localeService = new LocaleService(this, repository, getConfig().getString("default-language", "en_en"));
         this.localeService.loadAllTranslations();
         this.localeService.syncOnlinePlayers();
+    }
+
+    public String getFallbackMessage() {
+        return getConfig().getString("fallback-message", "!!! MISSING MESSAGE !!!");
+    }
+
+    private String getDatabaseString(String key, String fallback) {
+        return getConfig().getString("database." + key, fallback);
+    }
+
+    private int getDatabaseInt(String key, int fallback) {
+        return getConfig().getInt("database." + key, fallback);
+    }
+
+    private long getDatabaseLong(String key, long fallback) {
+        return getConfig().getLong("database." + key, fallback);
+    }
+
+    private String normalizeTablePrefix(String prefix) {
+        if (prefix == null || prefix.trim().isEmpty()) {
+            return "soplocales_";
+        }
+        return prefix.endsWith("_") ? prefix.substring(0, prefix.length() - 1) : prefix;
     }
 
     private void registerPlaceholders() {
@@ -133,7 +157,6 @@ public final class SopLocales extends JavaPlugin {
         }
 
         registerPlaceholder("soplocales");
-        registerPlaceholder("alocales");
     }
 
     private void registerPlaceholder(String identifier) {

@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class LocaleService {
-    private static final String FALLBACK_MESSAGE = "!!! MISSING MESSAGE !!!";
-
     private final SopLocales plugin;
     private final LocaleRepository repository;
     private final String defaultLanguage;
@@ -48,27 +46,15 @@ public final class LocaleService {
         try {
             String language = repository.getLanguage(player.getUniqueId().toString());
             if (language == null) {
-                setLanguage(player, defaultLanguage);
+                String playerLocale = defaultLanguage;
                 if (plugin.getConfig().getBoolean("choose-language-on-join", true)) {
-                    Bukkit.getScheduler().runTaskLater(plugin, new Runnable() {
-                        @Override
-                        public void run() {
-                            if (!player.isOnline()) {
-                                return;
-                            }
-                            String playerLocale = player.getLocale();
-                            if (!checkLanguage(playerLocale)) {
-                                playerLocale = defaultLanguage;
-                            }
-                            try {
-                                repository.setLanguage(player.getUniqueId().toString(), playerLocale);
-                                setLanguage(player, playerLocale);
-                            } catch (SQLException exception) {
-                                plugin.getLogger().warning("Unable to save language for " + player.getName() + ": " + exception.getMessage());
-                            }
-                        }
-                    }, 20L);
+                    String rawLocale = player.getLocale();
+                    if (checkLanguage(rawLocale)) {
+                        playerLocale = rawLocale;
+                    }
                 }
+                repository.setLanguage(player.getUniqueId().toString(), playerLocale);
+                setLanguage(player, playerLocale);
                 return;
             }
 
@@ -84,15 +70,16 @@ public final class LocaleService {
     }
 
     public String getMessage(Player player, String category, String key) {
+        String fallbackMessage = plugin.getFallbackMessage();
         String language = player == null ? defaultLanguage : getLanguage(player);
         String value = getMessageFromLocale(language, category, key);
-        if ((value == null || FALLBACK_MESSAGE.equals(value)) && !defaultLanguage.equals(language)) {
+        if ((value == null || fallbackMessage.equals(value)) && !defaultLanguage.equals(language)) {
             String fallback = getMessageFromLocale(defaultLanguage, category, key);
-            if (fallback != null && !FALLBACK_MESSAGE.equals(fallback)) {
+            if (fallback != null && !fallbackMessage.equals(fallback)) {
                 return fallback;
             }
         }
-        return value == null ? FALLBACK_MESSAGE : value;
+        return value == null ? fallbackMessage : value;
     }
 
     public String getLanguage(Player player) {
@@ -118,6 +105,7 @@ public final class LocaleService {
     }
 
     private String getMessageFromLocale(String language, String category, String key) {
+        String fallbackMessage = plugin.getFallbackMessage();
         JsonObject languageObject = locales.get(language);
         if (languageObject != null) {
             JsonObject categoryObject = languageObject.has(category) ? languageObject.getAsJsonObject(category) : null;
@@ -134,10 +122,10 @@ public final class LocaleService {
 
         JsonObject newLanguageObject = languageObject == null ? new JsonObject() : languageObject;
         JsonObject newCategoryObject = newLanguageObject.has(category) ? newLanguageObject.getAsJsonObject(category) : new JsonObject();
-        newCategoryObject.addProperty(key, FALLBACK_MESSAGE);
+        newCategoryObject.addProperty(key, fallbackMessage);
         newLanguageObject.add(category, newCategoryObject);
         locales.put(language, newLanguageObject);
         plugin.getLogger().warning("Missing translation: " + language + " | " + category + " | " + key);
-        return FALLBACK_MESSAGE;
+        return fallbackMessage;
     }
 }

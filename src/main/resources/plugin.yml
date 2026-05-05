@@ -7,4 +7,3 @@ depend: [SopLib]
 softdepend: [PlaceholderAPI]
 commands:
   soplocales:
-    aliases: [alocales]
